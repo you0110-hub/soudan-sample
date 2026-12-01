@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>相談支援 書類管理（サンプル入り）</title>
+<meta name="theme-color" content="#2f5d8a">
+<style>
+  :root{
+    --bg:#f4f6f9; --card:#fff; --text:#1f2933; --sub:#5f6b7a; --line:#dde3ea;
+    --main:#2f5d8a; --main-l:#e6eef7;
+    --over:#c0392b; --over-l:#fdecea; --near:#b86e00; --near-l:#fff3dc; --ok:#2e7d4f; --ok-l:#e7f5ec;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;font-size:16px;line-height:1.5}
+  button,input,select,textarea{font:inherit;color:inherit;min-width:0;max-width:100%}
+  header{position:sticky;top:0;z-index:5;background:var(--main);color:#fff;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));display:flex;gap:8px;align-items:center}
+  header h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header select{background:#fff2;color:#fff;border:1px solid #fff6;border-radius:8px;padding:4px 6px;max-width:45%}
+  header select option{color:#000}
+  .iconbtn{background:none;border:none;color:#fff;font-size:20px;padding:4px 6px;cursor:pointer}
+  main{padding:12px 12px 90px;max-width:760px;margin:0 auto}
+  nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+  nav button{flex:1;background:none;border:none;padding:8px 0 10px;font-size:12px;color:var(--sub);cursor:pointer}
+  nav button b{display:block;font-size:20px;line-height:1.2}
+  nav button.on{color:var(--main);font-weight:bold}
+  .card{background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:10px;box-shadow:0 1px 2px #0001}
+  .summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .summary div{border-radius:10px;padding:10px 4px;text-align:center;font-size:13px}
+  .summary b{display:block;font-size:26px;line-height:1.2}
+  .lv-over{background:var(--over-l);color:var(--over)} .lv-near{background:var(--near-l);color:var(--near)}
+  .lv-ok{background:var(--ok-l);color:var(--ok)} .gray{background:#eef0f3;color:var(--sub)}
+  .task{cursor:pointer;border-left:8px solid var(--line);display:flex;gap:10px;align-items:flex-start}
+  .task .ic{font-size:22px;line-height:1.3;flex:none}
+  .task .t{flex:1;min-width:0}
+  .task.over{background:#fdecea;border-left-color:#c0392b;border:1px solid #f3b5ae;border-left:8px solid #c0392b}
+  .task.near{background:#fff8e1;border-left-color:#f0a500;border:1px solid #f5dc9a;border-left:8px solid #f0a500}
+  .task.over .what{color:#a52a1d;font-weight:bold}
+  .task.near .what{color:#7a5300;font-weight:bold}
+  .task .tag{font-size:12px;font-weight:bold;padding:1px 8px;border-radius:99px;color:#fff;margin-left:4px}
+  .task.over .tag{background:#c0392b} .task.near .tag{background:#e09a00}
+  .summary .s-over{background:#c0392b;color:#fff} .summary .s-near{background:#f0a500;color:#fff}
+  .summary .s-zero{background:#eef0f3;color:var(--sub)}
+  h2.h-over{color:#c0392b;border-bottom:3px solid #c0392b;padding-bottom:4px}
+  h2.h-near{color:#a86f00;border-bottom:3px solid #f0a500;padding-bottom:4px}
+  .task .who{font-weight:bold}
+  .task .what{font-size:15px}
+  .task .when{font-size:13px;color:var(--sub)}
+  .badge{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;white-space:nowrap;font-weight:normal}
+  h2{font-size:15px;margin:18px 4px 8px;color:var(--sub)}
+  .row{display:flex;gap:8px;align-items:center}
+  .wrap{flex-wrap:wrap}
+  .grow{flex:1}
+  input[type=text],input[type=date],select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+  textarea{min-height:70px}
+  label.f{display:block;margin:10px 0 4px;font-size:13px;color:var(--sub)}
+  .btn{background:var(--main);color:#fff;border:none;border-radius:10px;padding:10px 16px;font-weight:bold;cursor:pointer}
+  .btn.sub{background:var(--main-l);color:var(--main)}
+  .btn.danger{background:var(--over-l);color:var(--over)}
+  .btn.red{background:var(--over);color:#fff}
+  .btn.small{padding:6px 10px;font-size:13px;border-radius:8px}
+  .btn:disabled{opacity:.4}
+  .muted{color:var(--sub);font-size:13px}
+  .hint{font-size:12px;color:var(--sub);margin-top:4px}
+  .empty{text-align:center;color:var(--sub);padding:30px 10px}
+  .client{cursor:pointer}
+  .client .name{font-weight:bold}
+  .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}
+  .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .seg button{flex:1;border:none;background:#fff;padding:8px;font-size:14px;cursor:pointer}
+  .seg button.on{background:var(--main);color:#fff}
+  /* 開く・閉じる */
+  .sec{background:var(--card);border-radius:12px;margin-bottom:10px;box-shadow:0 1px 2px #0001}
+  .sec-h{display:flex;align-items:center;gap:8px;padding:13px 14px;cursor:pointer;user-select:none;font-weight:bold}
+  .sec-b{display:none;padding:0 14px 14px}
+  .sec.open > .sec-b{display:block}
+  .arw{color:var(--sub);display:inline-block;width:14px;font-size:12px;transition:transform .15s}
+  .sec.open > .sec-h .arw, .doc.open > .doc-h .arw{transform:rotate(90deg)}
+  .doc{border-top:1px solid var(--line)}
+  .doc-h{display:flex;align-items:center;gap:8px;padding:11px 0;cursor:pointer;user-select:none}
+  .doc-h .nm{flex:1;font-size:15px}
+  .doc-h .nm.done{color:var(--sub)}
+  .doc-b{display:none;padding:0 0 12px 22px}
+  .doc.open > .doc-b{display:block}
+  .dateRow{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+  .dateRow:first-child{border-top:none}
+  .dateRow .nm{flex:1;font-size:14px}
+  .dateRow input{width:160px;flex:none}
+  .hist{font-size:13px;color:var(--sub);margin-top:10px;border-left:3px solid var(--line);padding-left:8px}
+  .item{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px}
+  .item .btn.small{padding:6px 9px}
+  /* 詳細画面・確認 */
+  .sheet{position:fixed;inset:0;background:var(--bg);z-index:20;overflow:auto;display:none}
+  .sheet.show{display:block}
+  .sheet header{background:#fff;color:var(--text);border-bottom:1px solid var(--line)}
+  .sheet header .iconbtn{color:var(--main)}
+  .modal{position:fixed;inset:0;background:#0006;z-index:60;display:flex;align-items:center;justify-content:center;padding:20px}
+  .modal[hidden]{display:none}
+  .mbox{background:#fff;border-radius:14px;padding:18px;width:100%;max-width:380px;box-shadow:0 10px 30px #0003}
+  .mbox p{margin:0 0 14px;white-space:pre-line}
+  .toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#222d;color:#fff;padding:8px 16px;border-radius:99px;font-size:14px;z-index:70;display:none}
+  .bar{background:#fff3cd;color:#7a5a00;font-size:13px;padding:6px 12px;text-align:center}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <header>
+    <h1 id="title">ホーム</h1>
+    <select id="staffFilter" aria-label="担当で絞り込み"></select>
+  </header>
+  <div class="bar" style="background:#e6eef7;color:#2f5d8a">見本：架空のサンプルが入っています。本番で使うときは「設定 → 全部消す」で空にしてください。</div>
+  <div class="bar" id="backupBar" hidden>データはこのパソコンのブラウザの中だけにあります。「設定 → バックアップを保存」をしてください。</div>
+  <main id="main"></main>
+  <nav>
+    <button data-tab="home" class="on"><b>⌂</b>ホーム</button>
+    <button data-tab="clients"><b>👥</b>利用者</button>
+    <button data-tab="settings"><b>⚙</b>設定</button>
+  </nav>
+</div>
+
+<div class="sheet" id="detail">
+  <header>
+    <button class="iconbtn" id="detailBack" aria-label="戻る">←</button>
+    <h1 id="detailTitle">利用者</h1>
+  </header>
+  <main id="detailBody"></main>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="mbox">
+    <p id="mMsg"></p>
+    <input type="text" id="mInput" hidden style="margin-bottom:14px">
+    <div class="row"><button class="btn sub grow" id="mNo">やめる</button><button class="btn grow" id="mOk">OK</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   最初の項目（設定で追加・変更・削除できる）
+   ========================================================= */
+const DEFAULT_DAYS = 60;
+const DEFAULT_DATE_ITEMS = [
+  { id:'cert_end',  name:'受給者証 支給期間の終了',       target:'両方', warn:60 },
+  { id:'plan_end',  name:'計画相談 給付期間の終了',       target:'両方', warn:60 },
+  { id:'kubun_end', name:'障害支援区分 有効期間の終了',   target:'者',   warn:60 },
+  { id:'limit_end', name:'負担上限月額 適用期間の終了',   target:'両方', warn:60 },
+];
+const DEFAULT_DOC_ITEMS = [
+  { id:'d1', name:'契約書・重要事項説明書',         target:'両方', base:'none',     offset:0,  warn:60 },
+  { id:'d2', name:'個人情報使用同意書',             target:'両方', base:'none',     offset:0,  warn:60 },
+  { id:'d4', name:'計画案（説明・同意・交付）',     target:'両方', base:'cert_end', offset:60, warn:60 },
+  { id:'d5', name:'サービス担当者会議の記録',       target:'両方', base:'none',     offset:0,  warn:60 },
+  { id:'d6', name:'本計画（説明・同意・交付）',     target:'両方', base:'none',     offset:0,  warn:60 },
+  { id:'d7', name:'個別支援計画（事業所から受領）', target:'両方', base:'none',     offset:0,  warn:60 },
+];
+const DATA_VERSION = 3;
+
+/* =========================================================
+   保存（このブラウザの中だけ）
+   ========================================================= */
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem('sdkSample_'+k); return v==null? d : JSON.parse(v);}catch(e){return d} },
+  set(k, v){ try{ localStorage.setItem('sdkSample_'+k, JSON.stringify(v)); return true; }catch(e){ return false; } },
+  del(k){ try{ localStorage.removeItem('sdkSample_'+k);}catch(e){} },
+};
+let user = LS.get('user', '');
+let settings = Object.assign({ newDays: DEFAULT_DAYS, staff: '' }, LS.get('settings', {}));
+let DB;
+
+const copy = o => JSON.parse(JSON.stringify(o));
+function uid(p){ return p + Date.now().toString(36).slice(-5) + Math.random().toString(36).slice(2, 5); }
+function nowText(){ const d = new Date(); return fmt(d) + ' ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); }
+
+// 古い版のデータを今の形にそろえる
+function normalize(d){
+  d = Object.assign({ clients: [], docs: [], docItems: null, dateItems: null, log: [] }, d || {});
+  if (!Array.isArray(d.dateItems)) d.dateItems = copy(DEFAULT_DATE_ITEMS);
+  if (!Array.isArray(d.docItems))  d.docItems  = copy(DEFAULT_DOC_ITEMS);
+  if ((d.v || 0) < 3){
+    d.docItems = d.docItems.filter(it => !/アセスメント/.test(it.name)).map(it => Object.assign(it, { warn: DEFAULT_DAYS }));
+    d.dateItems.forEach(it => { if (it.warn == null) it.warn = DEFAULT_DAYS; });
+    delete d.monitoring; delete d.plans;
+    d.v = DATA_VERSION;
+  }
+  return d;
+}
+function load(){ DB = normalize(LS.get('data', null)); }
+function save(msg){
+  if (!LS.set('data', DB)) { toast('保存できませんでした（ブラウザの保存が禁止されているか、いっぱいです）'); return false; }
+  if (msg) toast(msg);
+  return true;
+}
+function log(action, target){ DB.log.push({ at: nowText(), user, action, target }); if (DB.log.length > 2000) DB.log = DB.log.slice(-2000); }
+
+/* =========================================================
+   日付の小道具
+   ========================================================= */
+function fmt(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function parse(s){ if (!s) return null; const m = String(s).match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); return m ? new Date(+m[1], +m[2]-1, +m[3]) : null; }
+function today(){ const t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate()); }
+function daysTo(s){ const d = parse(s); return d ? Math.round((d - today()) / 86400000) : null; }
+function addDays(s, n){ const d = parse(s); if (!d) return ''; d.setDate(d.getDate() + n); return fmt(d); }
+function jp(s){ const d = parse(s); return d ? (d.getMonth()+1) + '/' + d.getDate() : ''; }
+function jpFull(s){ const d = parse(s); return d ? d.getFullYear() + '年' + (d.getMonth()+1) + '月' + d.getDate() + '日' : ''; }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+const forKind = (it, c) => !it.target || it.target === '両方' || it.target === c.kind;
+const warnOf = it => { const n = parseInt(it.warn); return isNaN(n) ? DEFAULT_DAYS : n; };
+
+/* =========================================================
+   利用者ごとの項目
+   ========================================================= */
+function dateList(c){
+  c.dates = c.dates || {};
+  return DB.dateItems.filter(it => forKind(it, c)).map(item => ({ item, value: c.dates[item.id] || '' }));
+}
+function docList(c){
+  const custom = DB.docs.filter(r => r.client_id === c.id && r.custom)
+    .map(r => ({ id: r.item_id, name: r.name, base: 'none', offset: 0, warn: settings.newDays, custom: true }));
+  return DB.docItems.filter(it => forKind(it, c)).concat(custom).map(item => {
+    const rec = DB.docs.find(r => r.client_id === c.id && r.item_id === item.id) || {};
+    const baseDate = item.base && item.base !== 'none' ? (c.dates || {})[item.base] : '';
+    const auto = baseDate ? addDays(baseDate, -(Number(item.offset) || 0)) : '';
+    return { item, rec, due: rec.due || auto, auto };
+  });
+}
+function tasksFor(c){
+  const out = [];
+  dateList(c).forEach(({ item, value }) => {
+    const n = daysTo(value); if (n == null) return;
+    if (n < 0) out.push({ lv:'over', c, what: item.name + 'が過ぎています', when: jpFull(value) + '（' + (-n) + '日過ぎ）', n });
+    else if (n <= warnOf(item)) out.push({ lv:'near', c, what: item.name, when: jpFull(value) + '（あと' + n + '日）', n });
+  });
+  docList(c).forEach(({ item, rec, due }) => {
+    if (rec.done || !due) return;
+    const n = daysTo(due);
+    if (n < 0) out.push({ lv:'over', c, what: item.name + 'の期限切れ', when: '期限 ' + jpFull(due) + '（' + (-n) + '日過ぎ）', n });
+    else if (n <= warnOf(item)) out.push({ lv:'near', c, what: item.name, when: '期限 ' + jpFull(due) + '（あと' + n + '日）', n });
+  });
+  return out.sort((a, b) => a.n - b.n);
+}
+function activeClients(){ return DB.clients.filter(c => c.status !== '終了' && (!settings.staff || c.staff === settings.staff)); }
+
+/* =========================================================
+   画面の部品
+   ========================================================= */
+const $ = (s, el = document) => el.querySelector(s);
+const LV_NAME = { over:'期限切れ', near:'期限が近い' };
+let tab = 'home';
+
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast.tm); toast.tm = setTimeout(() => t.style.display = 'none', 2200); }
+
+// アプリの中に出す確認（ブラウザの確認画面は使わない）
+function ask(msg, { ok = 'OK', danger = false, input = null } = {}){
+  return new Promise(resolve => {
+    $('#mMsg').textContent = msg;
+    const inp = $('#mInput'); inp.hidden = input == null; inp.value = input || '';
+    const okb = $('#mOk'); okb.textContent = ok; okb.className = 'btn grow' + (danger ? ' red' : '');
+    $('#modal').hidden = false;
+    if (input != null) setTimeout(() => inp.focus(), 50);
+    const done = v => { $('#modal').hidden = true; okb.onclick = $('#mNo').onclick = inp.onkeydown = null; resolve(v); };
+    okb.onclick = () => done(input != null ? inp.value : true);
+    $('#mNo').onclick = () => done(input != null ? null : false);
+    inp.onkeydown = e => { if (e.key === 'Enter') okb.click(); };
+  });
+}
+
+function render(){
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  $('#title').textContent = { home:'ホーム', clients:'利用者', settings:'設定' }[tab];
+  const lb = LS.get('lastBackup', '');
+  $('#backupBar').hidden = !DB.clients.length || (lb && (Date.now() - new Date(lb.replace(' ', 'T'))) < 14 * 86400000);
+  const staffs = [...new Set(DB.clients.map(c => c.staff).filter(Boolean))].sort();
+  if (settings.staff && !staffs.includes(settings.staff)) settings.staff = '';
+  $('#staffFilter').innerHTML = '<option value="">担当：全員</option>' + staffs.map(s => `<option ${s === settings.staff ? 'selected' : ''}>${esc(s)}</option>`).join('');
+  ({ home: renderHome, clients: renderClients, settings: renderSettings })[tab]();
+}
+
+/* ---------- ホーム ---------- */
+function renderHome(){
+  const tasks = activeClients().flatMap(tasksFor).sort((a, b) => (a.lv === b.lv ? 0 : a.lv === 'over' ? -1 : 1) || a.n - b.n);
+  const cnt = { over: tasks.filter(t => t.lv === 'over').length, near: tasks.filter(t => t.lv === 'near').length };
+  let h = `<div class="summary"><div class="${cnt.over ? 's-over' : 's-zero'}"><b>${cnt.over}</b>⚠ 期限切れ</div><div class="${cnt.near ? 's-near' : 's-zero'}"><b>${cnt.near}</b>⏰ 期限が近い</div></div>`;
+  if (!DB.clients.length) h += `<div class="card empty">まだ利用者がいません。<br>「利用者 → ＋追加」から入れてください。<br>試すときは「設定 → サンプルを入れる」。</div>`;
+  else if (!tasks.length) h += `<div class="card empty">期限切れ・期限が近いものはありません。</div>`;
+  ['over', 'near'].forEach(lv => {
+    const list = tasks.filter(t => t.lv === lv); if (!list.length) return;
+    const ic = lv === 'over' ? '⚠' : '⏰';
+    h += `<h2 class="h-${lv}">${ic} ${LV_NAME[lv]}（${list.length}件）</h2>` + list.map(t => `<div class="card task ${lv}" data-open="${esc(t.c.id)}">
+      <span class="ic">${ic}</span><div class="t">
+      <div class="who">${esc(t.c.name)} <span class="badge gray">${esc(t.c.staff || '担当未定')}</span><span class="tag">${LV_NAME[lv]}</span></div>
+      <div class="what">${esc(t.what)}</div><div class="when">${esc(t.when)}</div></div></div>`).join('');
+  });
+  $('#main').innerHTML = h;
+}
+
+/* ---------- 利用者一覧 ---------- */
+let search = '';
+function renderClients(){
+  const showEnded = LS.get('showEnded', false);
+  let list = DB.clients.filter(c => (!settings.staff || c.staff === settings.staff) && (showEnded || c.status !== '終了'));
+  if (search) list = list.filter(c => (c.name + (c.memo || '')).toLowerCase().includes(search.toLowerCase()));
+  list.sort((a, b) => a.name.localeCompare(b.name, 'ja'));
+  let h = `<div class="row" style="margin-bottom:10px"><input type="text" id="search" class="grow" placeholder="呼び名・番号で探す" value="${esc(search)}"><button class="btn" id="addClient">＋追加</button></div>
+    <label class="muted" style="display:flex;gap:6px;align-items:center;margin:0 4px 10px"><input type="checkbox" id="showEnded" ${showEnded ? 'checked' : ''}> 終了した人も表示</label>`;
+  if (!list.length) h += `<div class="card empty">${DB.clients.length ? '見つかりません。' : 'まだ登録がありません。「＋追加」から入れてください。'}</div>`;
+  list.forEach(c => {
+    const ts = tasksFor(c), top = ts[0];
+    const left = docList(c).filter(x => !x.rec.done).length;
+    const badge = c.status === '終了' ? `<span class="badge gray">終了</span>`
+      : ts.some(t => t.lv === 'over') ? `<span class="badge lv-over">期限切れ ${ts.filter(t => t.lv === 'over').length}</span>`
+      : ts.length ? `<span class="badge lv-near">期限が近い ${ts.length}</span>` : `<span class="badge lv-ok">OK</span>`;
+    h += `<div class="card client" data-open="${esc(c.id)}">
+      <div class="row"><div class="name grow">${esc(c.name)} <span class="muted">${c.kind === '児' ? '児' : '者'}・${esc(c.staff || '担当未定')}</span></div>${badge}</div>
+      <div class="muted">未提出の書類 ${left}件</div>
+      ${top ? `<div style="font-size:14px">${esc(top.what)}（${esc(top.when)}）</div>` : ''}
+    </div>`;
+  });
+  $('#main').innerHTML = h;
+  $('#search').oninput = e => { search = e.target.value; const pos = e.target.selectionStart; renderClients(); const s = $('#search'); s.focus(); s.setSelectionRange(pos, pos); };
+  $('#addClient').onclick = () => openDetail(null);
+  $('#showEnded').onchange = e => { LS.set('showEnded', e.target.checked); renderClients(); };
+}
+
+/* ---------- 設定 ---------- */
+function baseOptions(sel){
+  return `<option value="none" ${!sel || sel === 'none' ? 'selected' : ''}>手で入れる</option>` +
+    DB.dateItems.map(d => `<option value="${esc(d.id)}" ${d.id === sel ? 'selected' : ''}>「${esc(d.name)}」の◯日前</option>`).join('');
+}
+function itemEditor(kind, it, i, total){
+  const none = !it.base || it.base === 'none';
+  return `<div class="item" data-kind="${kind}" data-i="${i}">
+    <div class="row"><input type="text" data-f="name" value="${esc(it.name)}" class="grow" aria-label="名前">
+      <button class="btn sub small" data-mv="-1" ${i === 0 ? 'disabled' : ''} aria-label="上へ">↑</button>
+      <button class="btn sub small" data-mv="1" ${i === total - 1 ? 'disabled' : ''} aria-label="下へ">↓</button>
+      <button class="btn danger small" data-del aria-label="外す">✕</button></div>
+    <div class="grid2">
+      <div><label class="f">対象</label><select data-f="target">${['両方','者','児'].map(v => `<option ${v === (it.target || '両方') ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+      <div><label class="f">何日前から「期限が近い」</label><input type="text" inputmode="numeric" data-f="warn" value="${esc(warnOf(it))}"></div>
+      ${kind === 'doc' ? `
+      <div><label class="f">期限の決め方</label><select data-f="base">${baseOptions(it.base)}</select></div>
+      <div ${none ? 'style="visibility:hidden"' : ''}><label class="f">◯日前</label><input type="text" inputmode="numeric" data-f="offset" value="${esc(it.offset || 0)}"></div>` : ''}
+    </div></div>`;
+}
+function renderSettings(){
+  const list = kind => kind === 'doc' ? DB.docItems : DB.dateItems;
+  $('#main').innerHTML = `
+  <div class="card">
+    <label class="f" style="margin-top:0">あなたの名前（更新した人として記録）</label>
+    <input type="text" id="setName" value="${esc(user)}">
+    <label class="f">新しく追加する項目の「何日前から期限が近い」</label>
+    <input type="text" inputmode="numeric" id="setDays" value="${esc(settings.newDays)}">
+    <div class="row wrap" style="margin-top:10px">
+      <button class="btn" id="saveSet">保存</button>
+      <button class="btn sub small" id="allDays">全部の項目をこの日数にそろえる</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <b>書類の項目（全員に付く）</b>
+    <p class="muted" style="margin:4px 0 8px">ここに入れた書類が、全員の「書類」に出ます。期限は手で入れるか、受給者証などの日付から自動で決められます。変えるとすぐ保存されます。</p>
+    ${DB.docItems.map((it, i) => itemEditor('doc', it, i, DB.docItems.length)).join('')}
+    <div class="row"><input type="text" id="newDoc" class="grow" placeholder="書類の名前を入れて追加"><button class="btn" data-add="doc">追加</button></div>
+  </div>
+
+  <div class="card">
+    <b>受給者証などの日付の項目（全員に付く）</b>
+    <p class="muted" style="margin:4px 0 8px">ここに入れた日付が、全員の「受給者証などの日付」に出ます。変えるとすぐ保存されます。</p>
+    ${DB.dateItems.map((it, i) => itemEditor('date', it, i, DB.dateItems.length)).join('')}
+    <div class="row"><input type="text" id="newDate" class="grow" placeholder="日付の名前を入れて追加（例：〇〇の終了）"><button class="btn" data-add="date">追加</button></div>
+  </div>
+
+  <div class="card">
+    <b>データの保存</b>
+    <p class="muted" style="margin:4px 0 8px">データはこのパソコンのブラウザの中だけにあります。ブラウザの履歴（Cookieとサイトデータ）を消すと消えることがあるので、ときどきバックアップを保存してください。${LS.get('lastBackup','') ? '<br>前回のバックアップ：' + esc(LS.get('lastBackup','')) : ''}</p>
+    <div class="row wrap">
+      <button class="btn" id="backup">バックアップを保存</button>
+      <button class="btn sub" id="restoreBtn">バックアップから戻す</button>
+      <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+    </div>
+    <button class="btn sub small" id="csvBtn" style="margin-top:10px">一覧をCSVで書き出す（Excel用）</button>
+  </div>
+
+  <div class="card">
+    <b>お試し</b>
+    <p class="muted" style="margin:4px 0 8px">架空のサンプル（4人分）を入れて動きを試せます。</p>
+    <div class="row wrap">
+      <button class="btn sub small" id="sampleBtn">サンプルを入れる</button>
+      <button class="btn danger small" id="clearBtn">全部消す</button>
+    </div>
+    <p class="muted">個人情報を守るため、氏名の代わりに「番号＋呼び名」で登録してください。受給者証番号・障害名などは入れないでください。</p>
+  </div>`;
+
+  $('#saveSet').onclick = () => {
+    user = $('#setName').value.trim(); LS.set('user', user);
+    settings.newDays = Math.max(0, parseInt($('#setDays').value) || DEFAULT_DAYS); LS.set('settings', settings);
+    toast('保存しました'); renderSettings();
+  };
+  $('#allDays').onclick = async () => {
+    const n = Math.max(0, parseInt($('#setDays').value) || DEFAULT_DAYS);
+    if (!await ask('書類と日付の全部の項目を「' + n + '日前から期限が近い」にそろえますか？')) return;
+    settings.newDays = n; LS.set('settings', settings);
+    DB.docItems.forEach(it => it.warn = n); DB.dateItems.forEach(it => it.warn = n);
+    log('日数をそろえる', n); save('そろえました'); renderSettings();
+  };
+
+  document.querySelectorAll('.item').forEach(el => {
+    const kind = el.dataset.kind, i = +el.dataset.i, arr = list(kind);
+    el.querySelectorAll('[data-f]').forEach(inp => inp.onchange = () => {
+      const f = inp.dataset.f; let v = inp.value;
+      if (f === 'offset' || f === 'warn') v = Math.max(0, parseInt(v) || 0);
+      if (f === 'name'){ v = v.trim(); if (!v) { toast('名前を入れてください'); renderSettings(); return; } }
+      arr[i][f] = v; log('項目を変更', arr[i].name); save('保存しました'); renderSettings();
+    });
+    el.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => {
+      const j = i + Number(b.dataset.mv); if (j < 0 || j >= arr.length) return;
+      [arr[i], arr[j]] = [arr[j], arr[i]]; save('並べ替えました'); renderSettings();
+    });
+    el.querySelector('[data-del]').onclick = async () => {
+      const it = arr[i];
+      const used = kind === 'date' ? DB.docItems.filter(d => d.base === it.id).map(d => d.name) : [];
+      if (!await ask('「' + it.name + '」を項目から外しますか？\n入力した日付は残りますが、表示されなくなります。' + (used.length ? '\n\nこの日付から期限を決めている書類（' + used.join('、') + '）は「手で入れる」に変わります。' : ''), { ok: '外す', danger: true })) return;
+      arr.splice(i, 1);
+      if (used.length) DB.docItems.forEach(d => { if (d.base === it.id) { d.base = 'none'; d.offset = 0; } });
+      log('項目を外す', it.name); save('外しました'); renderSettings();
+    };
+  });
+  document.querySelectorAll('[data-add]').forEach(b => {
+    const kind = b.dataset.add, inp = kind === 'doc' ? $('#newDoc') : $('#newDate');
+    b.onclick = () => {
+      const n = inp.value.trim(); if (!n) { toast('名前を入れてください'); return; }
+      if (kind === 'doc') DB.docItems.push({ id: uid('d'), name: n, target: '両方', base: 'none', offset: 0, warn: settings.newDays });
+      else DB.dateItems.push({ id: uid('t'), name: n, target: '両方', warn: settings.newDays });
+      log('項目を追加', n); save('追加しました'); renderSettings();
+    };
+    inp.onkeydown = e => { if (e.key === 'Enter') b.click(); };
+  });
+
+  $('#backup').onclick = () => {
+    download('相談支援_書類管理_バックアップ_' + fmt(new Date()) + '.json',
+      JSON.stringify(Object.assign({ app: 'soudan-shorui', saved_at: nowText() }, DB), null, 1), 'application/json');
+    LS.set('lastBackup', nowText()); toast('バックアップを保存しました'); render();
+  };
+  $('#restoreBtn').onclick = () => $('#restoreFile').click();
+  $('#restoreFile').onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try {
+      const j = JSON.parse(await f.text());
+      if (!Array.isArray(j.clients)) throw new Error('このアプリのバックアップではありません');
+      if (!await ask('今のデータを、バックアップ（' + (j.saved_at || f.name) + '、' + j.clients.length + '人）に置き換えますか？', { ok: '置き換える', danger: true })) return;
+      DB = normalize(migrateClients(j)); save('戻しました'); render();
+    } catch (err) { toast('読み込めません：' + err.message); }
+  };
+  $('#csvBtn').onclick = () => {
+    const head = ['呼び名','種別','担当','状態'].concat(DB.dateItems.map(d => d.name), ['未提出の書類','いちばん急ぐこと','メモ']);
+    const rows = DB.clients.map(c => { const t = tasksFor(c)[0];
+      return [c.name, c.kind, c.staff, c.status].concat(DB.dateItems.map(d => (c.dates || {})[d.id] || ''),
+        [docList(c).filter(x => !x.rec.done).map(x => x.item.name + (x.due ? '（' + x.due + '）' : '')).join(' / '), t ? t.what + '（' + t.when + '）' : '', c.memo || '']); });
+    const csv = '﻿' + [head].concat(rows).map(r => r.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+    download('相談支援_一覧_' + fmt(new Date()) + '.csv', csv, 'text/csv');
+  };
+  $('#sampleBtn').onclick = async () => {
+    if (DB.clients.length && !await ask('今のデータに、サンプル4人を追加しますか？')) return;
+    const s = sampleData();
+    s.clients.forEach(c => { if (!DB.clients.some(x => x.id === c.id)) DB.clients.push(c); });
+    s.docs.forEach(r => { if (!DB.docs.some(x => x.id === r.id)) DB.docs.push(r); });
+    save('サンプルを入れました'); render();
+  };
+  $('#clearBtn').onclick = async () => {
+    if (!await ask('すべての利用者と書類の記録を消しますか？\n（項目の設定は残ります。先にバックアップを保存しておくと戻せます）', { ok: '消す', danger: true })) return;
+    if (!await ask('本当に消しますか？元に戻せません。', { ok: '消す', danger: true })) return;
+    DB.clients = []; DB.docs = []; log('全部消す', ''); save('消しました'); render();
+  };
+}
+
+/* ---------- 利用者の詳細 ---------- */
+const openSec = Object.assign({ docs: true, dates: false, basic: false }, LS.get('openSec', {}));
+let openDoc = {}, cur = null;
+
+function openDetail(id){
+  const c = id ? DB.clients.find(x => x.id === id) : null;
+  cur = c ? copy(c) : { id:'', name:'', kind:'者', staff: settings.staff || '', status:'利用中', dates:{}, memo:'' };
+  cur.dates = cur.dates || {};
+  openDoc = {};
+  $('#detailTitle').textContent = c ? c.name : '利用者を追加';
+  renderDetail();
+  $('#detail').classList.add('show'); $('#detail').scrollTop = 0;
+  history.pushState({ detail: true }, '');
+}
+function closeDetail(){ $('#detail').classList.remove('show'); render(); }
+
+function sec(key, title, right, body, force){
+  const open = force != null ? force : openSec[key];
+  return `<div class="sec ${open ? 'open' : ''}" data-sec="${key}"><div class="sec-h"><span class="arw">▶</span><span class="grow">${title}</span>${right || ''}</div><div class="sec-b">${body}</div></div>`;
+}
+function dueBadge(item, due, done){
+  if (done) return `<span class="badge lv-ok">済 ${jp(done)}</span>`;
+  if (!due) return `<span class="badge gray">${item._date ? '未入力' : '期限なし'}</span>`;
+  const n = daysTo(due);
+  if (n < 0) return `<span class="badge lv-over">${item._date ? '過ぎています' : '期限切れ'} ${jp(due)}</span>`;
+  if (n <= warnOf(item)) return `<span class="badge lv-near">あと${n}日</span>`;
+  return `<span class="badge gray">${jp(due)}${item._date ? '' : 'まで'}</span>`;
+}
+
+function renderDetail(){
+  const c = cur, isNew = !c.id, ji = c.kind === '児';
+  const staffs = [...new Set(DB.clients.map(x => x.staff).filter(Boolean))];
+  let h = '';
+
+  // 書類
+  if (!isNew){
+    const list = docList(c), left = list.filter(x => !x.rec.done).length;
+    let body = list.map(({ item, rec, due, auto }) => {
+      const base = DB.dateItems.find(d => d.id === item.base);
+      return `<div class="doc ${openDoc[item.id] ? 'open' : ''}" data-doc="${esc(item.id)}">
+        <div class="doc-h"><span class="arw">▶</span><span class="nm ${rec.done ? 'done' : ''}">${esc(item.name)}${item.custom ? ' <span class="muted">（この人だけ）</span>' : ''}</span>${dueBadge(item, due, rec.done)}</div>
+        <div class="doc-b">
+          <div class="grid2">
+            <div><label class="f">期限</label><input type="date" data-dk="due" value="${esc(rec.due || '')}">
+              ${base ? `<div class="hint">${auto ? (rec.due ? '自動なら ' + jpFull(auto) + '（手入力が優先）' : '自動：' + jpFull(auto)) : '「' + esc(base.name) + '」が未入力'}<br>（${esc(base.name)}の${item.offset}日前）</div>` : ''}</div>
+            <div><label class="f">済んだ日</label><input type="date" data-dk="done" value="${esc(rec.done || '')}"></div>
+          </div>
+          <label class="f">メモ</label><input type="text" data-dk="memo" value="${esc(rec.memo || '')}" placeholder="例：署名待ち">
+          <div class="row wrap" style="margin-top:10px">
+            ${rec.done ? '<button class="btn danger small" data-undo>済を取り消す</button>' : '<button class="btn small" data-today>今日済んだ</button>'}
+            <button class="btn sub small" data-next>次の回へ（今の分は履歴へ）</button>
+            ${item.custom ? '<button class="btn danger small" data-deldoc>この書類を消す</button>' : ''}
+          </div>
+          ${(rec.history || []).length ? `<div class="hist"><div class="row"><b class="grow">これまで</b>${!rec.done && !rec.due && !rec.memo ? '<button class="btn sub small" data-back>前の回に戻す</button>' : ''}</div>${rec.history.slice().reverse().map(x => `<div>期限 ${x.due ? jpFull(x.due) : '—'}　済 ${x.done ? jpFull(x.done) : '—'}${x.memo ? '　' + esc(x.memo) : ''}</div>`).join('')}</div>` : ''}
+        </div>
+      </div>`; }).join('');
+    if (!list.length) body += `<p class="muted">書類の項目がありません。「設定」で追加してください。</p>`;
+    body += `<div class="row" style="margin-top:12px"><input type="text" id="customName" class="grow" placeholder="この人だけの書類を追加"><button class="btn sub" id="addCustom">追加</button></div>`;
+    h += sec('docs', '書類', `<span class="badge ${left ? 'gray' : 'lv-ok'}">${left ? '未提出 ' + left + '/' + list.length : '全部済'}</span>`, body);
+  }
+
+  // 受給者証などの日付
+  const dl = dateList(c);
+  const near = dl.filter(x => { const n = daysTo(x.value); return n != null && n <= warnOf(x.item); }).length;
+  h += sec('dates', '受給者証などの日付', near ? `<span class="badge lv-near">要確認 ${near}</span>` : '',
+    (dl.length ? dl.map(({ item, value }) => `<div class="dateRow"><span class="nm">${esc(item.name)}<br>${dueBadge(Object.assign({ _date: true }, item), value)}</span><input type="date" data-date="${esc(item.id)}" value="${esc(value)}"></div>`).join('')
+      : '<p class="muted">日付の項目がありません。「設定」で追加してください。</p>')
+    + (isNew ? '' : '<p class="hint">日付を入れると自動で保存されます。</p>'), isNew ? true : null);
+
+  // 基本の情報
+  h += sec('basic', '基本の情報', `<span class="muted" style="font-weight:normal">${esc(c.staff || '')}</span>`, `
+    <label class="f" style="margin-top:0">呼び名（番号＋イニシャルなど）</label>
+    <input type="text" data-k="name" value="${esc(c.name)}" placeholder="例：012 Tさん">
+    <div class="grid2">
+      <div><label class="f">種別</label><div class="seg" id="kindSeg"><button data-v="者" class="${!ji ? 'on' : ''}">者</button><button data-v="児" class="${ji ? 'on' : ''}">児</button></div></div>
+      <div><label class="f">状態</label><select data-k="status">${['利用中','休止','終了'].map(s => `<option ${s === c.status ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+    </div>
+    <label class="f">担当</label>
+    <input type="text" data-k="staff" list="staffList" value="${esc(c.staff)}" placeholder="例：相談員1">
+    <datalist id="staffList">${staffs.map(s => `<option value="${esc(s)}">`).join('')}</datalist>
+    <label class="f">メモ（個人を特定する内容は書かない）</label>
+    <textarea data-k="memo">${esc(c.memo || '')}</textarea>
+    <button class="btn" id="saveClient" style="width:100%;margin-top:12px">${isNew ? '登録する' : '保存'}</button>
+    ${isNew ? '' : `<div class="row" style="margin-top:10px"><span class="hint grow">最終更新：${esc(c.updated_at || '')} ${esc(c.updated_by || '')}</span><button class="btn danger small" id="delClient">この利用者を削除</button></div>`}`,
+    isNew ? true : null);
+
+  if (isNew) h += `<p class="muted" style="margin:8px 4px">登録すると、書類の一覧が出ます。</p>`;
+  $('#detailBody').innerHTML = h;
+  bindDetail();
+}
+
+function commitClient(msg){
+  cur.updated_at = nowText(); cur.updated_by = user;
+  const i = DB.clients.findIndex(x => x.id === cur.id);
+  if (i >= 0) DB.clients[i] = copy(cur); else DB.clients.push(copy(cur));
+  return save(msg);
+}
+
+function bindDetail(){
+  const body = $('#detailBody');
+  body.querySelectorAll('.sec-h').forEach(hd => hd.onclick = () => {
+    const el = hd.parentElement; el.classList.toggle('open');
+    if (cur.id){ openSec[el.dataset.sec] = el.classList.contains('open'); LS.set('openSec', openSec); }
+  });
+  body.querySelectorAll('.doc-h').forEach(hd => hd.onclick = () => {
+    const el = hd.parentElement; el.classList.toggle('open'); openDoc[el.dataset.doc] = el.classList.contains('open');
+  });
+  body.querySelectorAll('[data-k]').forEach(el => el.oninput = el.onchange = () => { cur[el.dataset.k] = el.value; });
+  body.querySelectorAll('#kindSeg button').forEach(b => b.onclick = () => { cur.kind = b.dataset.v; renderDetail(); });
+
+  // 日付
+  body.querySelectorAll('[data-date]').forEach(inp => inp.onchange = () => {
+    cur.dates[inp.dataset.date] = inp.value;
+    if (cur.id){ log('日付を変更', cur.id); commitClient('保存しました'); }
+    renderDetail();
+  });
+
+  // 基本
+  $('#saveClient').onclick = () => {
+    if (!String(cur.name).trim()) { toast('呼び名を入れてください'); return; }
+    const isNew = !cur.id;
+    if (isNew) { cur.id = uid('C'); openSec.docs = true; }
+    log(isNew ? '利用者を追加' : '利用者を更新', cur.id);
+    if (commitClient(isNew ? '登録しました' : '保存しました')) { $('#detailTitle').textContent = cur.name; renderDetail(); }
+  };
+  if ($('#delClient')) $('#delClient').onclick = async () => {
+    if (!await ask(cur.name + ' を削除しますか？\n書類の記録も全部消えて、元に戻せません。\n\n利用をやめた人は「状態：終了」にすると記録が残ります。', { ok: '削除する', danger: true })) return;
+    DB.clients = DB.clients.filter(x => x.id !== cur.id);
+    DB.docs = DB.docs.filter(x => x.client_id !== cur.id);
+    log('利用者を削除', cur.id); save('削除しました'); history.back();
+  };
+
+  // 書類
+  const saveDoc = (itemId, patch, msg) => {
+    let rec = DB.docs.find(r => r.client_id === cur.id && r.item_id === itemId);
+    if (!rec) { rec = { id: uid('D'), client_id: cur.id, item_id: itemId, due:'', done:'', memo:'', history: [] }; DB.docs.push(rec); }
+    Object.assign(rec, patch, { updated_at: nowText(), updated_by: user });
+    log('書類を更新', cur.id + '/' + itemId); save(msg || '保存しました');
+    openDoc[itemId] = true; renderDetail();
+  };
+  body.querySelectorAll('.doc').forEach(el => {
+    const id = el.dataset.doc;
+    const rec = () => DB.docs.find(r => r.client_id === cur.id && r.item_id === id) || {};
+    el.querySelectorAll('[data-dk]').forEach(inp => inp.onchange = () => saveDoc(id, { [inp.dataset.dk]: inp.value }));
+    const t = el.querySelector('[data-today]'); if (t) t.onclick = () => saveDoc(id, { done: fmt(today()) }, '済みにしました');
+    const u = el.querySelector('[data-undo]'); if (u) u.onclick = async () => { if (await ask('「済」を取り消して、未提出に戻しますか？', { ok: '取り消す' })) saveDoc(id, { done: '' }, '未提出に戻しました'); };
+    el.querySelector('[data-next]').onclick = async () => {
+      const x = docList(cur).find(d => d.item.id === id), r = rec();
+      if (!r.done && !r.due && !r.memo) { toast('まだ何も入っていません'); return; }
+      if (!await ask('今の分（期限・済んだ日・メモ）を履歴に移して、空にしますか？\n更新などで同じ書類をもう一度出すときに使います。', { ok: '次の回へ' })) return;
+      saveDoc(id, { due: '', done: '', memo: '', history: (r.history || []).concat([{ due: x ? x.due : r.due, done: r.done || '', memo: r.memo || '', at: nowText() }]) }, '次の回にしました');
+    };
+    const bk = el.querySelector('[data-back]'); if (bk) bk.onclick = async () => {
+      const r = rec(); if (!(r.history || []).length) return;
+      const last = r.history[r.history.length - 1];
+      if (!await ask('いちばん新しい履歴（期限 ' + (last.due ? jpFull(last.due) : '—') + '・済 ' + (last.done ? jpFull(last.done) : '—') + '）を、今の分に戻しますか？', { ok: '戻す' })) return;
+      saveDoc(id, { due: last.due || '', done: last.done || '', memo: last.memo || '', history: r.history.slice(0, -1) }, '前の回に戻しました');
+    };
+    const del = el.querySelector('[data-deldoc]'); if (del) del.onclick = async () => {
+      const r = rec(); if (!await ask('この人だけの書類「' + r.name + '」を消しますか？', { ok: '消す', danger: true })) return;
+      DB.docs = DB.docs.filter(x => x !== r); log('書類を消す', cur.id); save('消しました'); renderDetail();
+    };
+  });
+  const addCustom = $('#addCustom');
+  if (addCustom){
+    addCustom.onclick = () => {
+      const n = $('#customName').value.trim(); if (!n) { toast('書類の名前を入れてください'); return; }
+      const itemId = uid('x');
+      DB.docs.push({ id: uid('D'), client_id: cur.id, item_id: itemId, custom: true, name: n, due:'', done:'', memo:'', history: [], updated_at: nowText(), updated_by: user });
+      log('この人だけの書類を追加', cur.id); save('追加しました'); openDoc[itemId] = true; renderDetail();
+    };
+    $('#customName').onkeydown = e => { if (e.key === 'Enter') addCustom.click(); };
+  }
+}
+
+/* =========================================================
+   その他
+   ========================================================= */
+// 前の版（日付が利用者の中に直接ある形）のバックアップも読めるようにする
+function migrateClients(j){
+  (j.clients || []).forEach(c => {
+    c.dates = c.dates || {};
+    ['cert_end','plan_end','kubun_end','limit_end'].forEach(k => { if (c[k] && !c.dates[k]) c.dates[k] = c[k]; delete c[k]; });
+    ['cert_start','plan_start','mon_months'].forEach(k => delete c[k]);
+  });
+  (j.docs || []).forEach(r => { if (r.custom === '1') r.custom = true; });
+  return j;
+}
+function sampleData(){
+  const t = today(); const add = n => fmt(new Date(t.getFullYear(), t.getMonth(), t.getDate() + n));
+  return {
+    clients: [
+      { id:'S001', name:'001 Aさん（例）', kind:'者', staff:'相談員1', status:'利用中', memo:'架空のデータ', dates:{ cert_end:add(110), plan_end:add(110), kubun_end:add(400), limit_end:add(45) } },
+      { id:'S002', name:'002 Bさん（例）', kind:'者', staff:'相談員1', status:'利用中', memo:'', dates:{ cert_end:add(200), plan_end:add(200), kubun_end:add(20), limit_end:add(200) } },
+      { id:'S003', name:'003 Cさん（例）', kind:'児', staff:'相談員2', status:'利用中', memo:'', dates:{ cert_end:add(-5), plan_end:add(-5), limit_end:add(-5) } },
+      { id:'S004', name:'004 Dさん（例）', kind:'者', staff:'相談員2', status:'利用中', memo:'新規。契約済み', dates:{} },
+    ],
+    docs: [
+      { id:'SD1', client_id:'S001', item_id:'d1', due:'', done:add(-330), memo:'', history:[] },
+      { id:'SD2', client_id:'S001', item_id:'d2', due:'', done:add(-330), memo:'', history:[] },
+      { id:'SD3', client_id:'S004', item_id:'d1', due:'', done:add(-12), memo:'', history:[] },
+      { id:'SD4', client_id:'S004', item_id:'d2', due:add(3), done:'', memo:'本人の署名待ち', history:[] },
+      { id:'SD5', client_id:'S004', item_id:'d5', due:add(-2), done:'', memo:'', history:[] },
+      { id:'SD6', client_id:'S002', item_id:'xs1', custom:true, name:'主治医の意見書の写し', due:add(40), done:'', memo:'', history:[] },
+    ],
+  };
+}
+function download(name, text, type){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => { tab = b.dataset.tab; render(); window.scrollTo(0, 0); });
+$('#staffFilter').onchange = e => { settings.staff = e.target.value; LS.set('settings', settings); render(); };
+$('#main').addEventListener('click', e => { const el = e.target.closest('[data-open]'); if (el) openDetail(el.dataset.open); });
+$('#detailBack').onclick = () => history.back();
+window.addEventListener('popstate', () => { if ($('#detail').classList.contains('show')) closeDetail(); });
+
+// 起動
+(() => {
+  const raw = LS.get('data', null);
+  DB = normalize(raw ? migrateClients(raw) : null);
+  if (raw && (raw.v || 0) < DATA_VERSION) save();
+  if (!raw){ const smp = sampleData(); DB.clients = smp.clients; DB.docs = smp.docs; LS.set('lastBackup', nowText()); save(); }
+  render();
+  if (!user) setTimeout(async () => {
+    const n = await ask('あなたの名前を入れてください。\n（更新した人として記録します。あとで「設定」で変えられます）', { input: '' });
+    if (n && n.trim()) { user = n.trim(); LS.set('user', user); }
+  }, 200);
+})();
+</script>
+</body>
+</html>
